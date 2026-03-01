@@ -1,0 +1,129 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Backend",
+      "type": "shell",
+      "command": "cd backend && uvicorn app.main:app --reload --port 8000",
+      "group": "build",
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Frontend",
+      "type": "shell",
+      "command": "cd frontend && npm run dev",
+      "group": "build",
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Unit Tests (pytest)",
+      "type": "shell",
+      "command": "cd backend && python -m pytest tests/ -v --tb=short",
+      "group": { "kind": "test", "isDefault": false },
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "E2E Tests (Playwright)",
+      "type": "shell",
+      "command": "cd frontend && npx playwright test --reporter=list",
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint All",
+      "type": "shell",
+      "command": "cd backend && ruff check . && cd ../frontend && npm run lint",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "FULL BUILD LOOP",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File .vscode/build_loop.ps1",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Deploy to DigitalOcean",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File deploy/DO_DEPLOY.ps1",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "SAVE BRAIN & RESET SESSION",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File .vscode/brain_dump.ps1 -SessionNotes '${input:sessionNotes}' -NextStep '${input:nextStep}'",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "⚠️ SAVE CONTEXT (Claude 90%)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File D:\\INSTALLSURE\\SAVE_CONTEXT.ps1 -Mission '${input:mission}' -NextStep '${input:nextStep90}'",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🚀 AUTOSTART MasterBuilder Stack",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File D:\\INSTALLSURE\\MASTERBUILDER_AUTOSTART.ps1",
+      "group": "build",
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🔒 Register Startup Tasks (Run as Admin)",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File D:\\INSTALLSURE\\REGISTER_AUTOSTART.ps1",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "🌐 Setup Public Review Repo",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File D:\\INSTALLSURE\\SETUP_PUBLIC_REVIEW_REPO.ps1",
+      "group": "build",
+      "presentation": { "panel": "shared", "reveal": "always" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "sessionNotes",
+      "type": "promptString",
+      "description": "What did we do this session? (1 line summary)",
+      "default": "session work"
+    },
+    {
+      "id": "nextStep",
+      "type": "promptString",
+      "description": "Exact first step for the next session?",
+      "default": "Read BRAIN_DUMP.md and continue"
+    },
+    {
+      "id": "mission",
+      "type": "promptString",
+      "description": "What were we working on when Claude hit 90%?",
+      "default": "See BRAIN_DUMP.md"
+    },
+    {
+      "id": "nextStep90",
+      "type": "promptString",
+      "description": "First thing to do in the new Claude chat?",
+      "default": "Read BRAIN_DUMP.md and CONTEXT_HANDOFF.md via Desktop Commander then continue"
+    }
+  ]
+}

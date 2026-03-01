@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-02-28T17:31:12.399028",
+  "last_save": "2026-02-28 17:02m:14",
+  "session_notes": [],
+  "decisions": [],
+  "current_module": "idle",
+  "next_step": "",
+  "commits_this_session": [
+    "auto-save 2026-02-28 17:41"
+  ],
+  "warnings": [],
+  "loop_count": 2,
+  "git_live": {
+    "branch": "main",
+    "last_commit": "bcb2fd14 memory-loop: auto-save 2026-02-28 17:49",
+    "last_5_commits": "bcb2fd14 memory-loop: auto-save 2026-02-28 17:49\na89397e4 memory-loop: auto-save 2026-02-28 17:41\n6a925796 memory-loop: auto-save 2026-02-28 17:39\nf4cc28a3 [deploy] README for Claude + CI rsync deploy to droplet\nc6993261 [deploy] remove hardcoded API keys from deploy scripts for review repo push",
+    "changed_files": ".memory_loop/state.json\nBRAIN_DUMP.md",
+    "status": "M .cursor/rules/installsure.mdc\n M CLAUDE.md\n M CONTEXT_HANDOFF.md\n M backend/app/chamberlain.py\n M backend/app/chamberlain_service.py\n M backend/app/document_ingest.py\n M backend/app/esticore.py\n M backend/app/esticore_v2.py\n M backend/app/glasses_bridge.py\n M backend/app/knowledge_routes.py\n M backend/app/main.py\n M backend/app/memory.py\n M backend/app/models.py\n M backend/app/models_v2.py\n M backend/app/nexus.py\n M backend/app/qb_connector.py\n M backend/app/routers/client_portal.py\n M backend/app/routers/documents.py\n M backend/app/routers/financial.py\n M backend/app/routers/qb_v2.py\n M backend/app/routers/qbwc.py\n M backend/app/routers/session_state.py\n M backend/app/routes_v2.py\n M backend/app/site_vision.py\n M backend/app/vault.py\n M backend/app/vector_store.py\n M frontend/package-lock.json\n M frontend/package.json\n?? SYNC_CLAUDE_CURSOR.md",
+    "remote": "https://github.com/Installsure/installsure.git"
+  }
+}

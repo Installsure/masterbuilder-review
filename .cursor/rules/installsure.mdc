@@ -1,0 +1,72 @@
+---
+description: InstallSure / MasterBuilder — Cursor AI Rules
+globs: ["**/*.py", "**/*.jsx", "**/*.js", "**/*.ts", "**/*.md"]
+alwaysApply: true
+---
+
+# SESSION START PROTOCOL (MANDATORY)
+When this project opens or a new chat starts:
+1. Read `BRAIN_DUMP.md` — full system memory
+2. Read `SESSION_LOG.md` (last block) — where we left off
+3. Check memory loop: GET http://localhost:9999/status (if running, use live state)
+4. Report: "Loaded. Last session: [X]. Current module: [Y]. Next step: [Z]. Ready."
+Do NOT start coding until steps 1-3 complete.
+
+# MEMORY LOOP INTEGRATION (ALWAYS ON)
+Memory loop runs at http://localhost:9999
+During every session, after meaningful progress:
+  POST http://localhost:9999/update with:
+  {"module": "EstiCore", "next_step": "run regression test", "note": "what was done"}
+After completing a task or before context gets long:
+  POST http://localhost:9999/save with {"note": "session summary"}
+This keeps BRAIN_DUMP.md current WITHOUT manual intervention.
+Claude is responsible for posting updates — Tony should never have to trigger saves.
+
+# CONTEXT FILL PRE-EMPT (CRITICAL)
+Watch session length. When getting long, proactively:
+1. POST http://localhost:9999/save {"note": "summary of this session"}
+2. Tell Tony: "Brain saved to GitHub. Open new Cursor chat, type @BRAIN_DUMP.md load this"
+3. Do NOT wait until context is full. Pre-empt it.
+
+# ARCHITECTURE — LOCKED (never re-propose without flagging conflict)
+- Backend: FastAPI Python 3.11 — backend/app/ — port 8000
+- Frontend: Vite + React — frontend/src/ — port 5173
+- DB: SQLite — DO NOT migrate to Postgres without Tony approval
+- No Redux — useState/Zustand only
+- Functional React components only
+- Whisper singleton — never per-request
+- PowerShell for git commits
+- Tailwind only — no inline styles
+- New routes → backend/app/routers/ → register in main.py
+- Error handling → res.data.reply || res.data.response
+
+# DEFINITION OF DONE
+1. pytest green
+2. Playwright green
+3. ESLint zero errors
+4. git clean (committed + pushed)
+5. Memory loop updated (POST /update with final state)
+6. No TODOs in touched files
+
+# BUILD LOOP
+edit → lint → unit → E2E → commit → push → POST /update
+powershell -File .vscode/build_loop.ps1 -Message '[module] description'
+
+# LOCKED DECISIONS
+- SQLite not Postgres (scale doesn't require it)
+- No Redux (Tony's explicit preference)
+- Functional React only
+- Whisper singleton pattern
+- PowerShell for git
+- Tailwind only
+
+# COMMIT FORMAT
+[module] description — e.g. [EstiCore] add RSMeans assembly lookup
+
+# KEY FILES
+BRAIN_DUMP.md — full memory (primary)
+SESSION_LOG.md — session history
+SYSTEM_STATUS.md — live module status
+backend/app/main.py — all routes
+backend/app/models_v2.py — spine models
+memory_loop.py — always-on memory process (port 9999)

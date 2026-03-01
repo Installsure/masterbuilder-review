@@ -1,0 +1,93 @@
+name: Sync Public Review Repo
+
+# Runs on every push to main (private repo)
+# Strips secrets and pushes clean copy to public review repo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  sync-review:
+    name: Sanitize and sync to public repo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout private repo (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Strip secrets from .env files
+        run: |
+          # Remove real .env, create safe template
+          cat > backend/.env.example << 'EOF'
+          ANTHROPIC_API_KEY=sk-ant-YOUR-KEY-HERE
+          DATABASE_URL=sqlite:///./data/masterbuilder.db
+          SECRET_KEY=change-me-to-a-random-secret-key
+          UPLOAD_DIR=./uploads
+          PORT=8000
+          OLLAMA_MODEL=llama3.2:latest
+          OLLAMA_URL=http://localhost:11434
+          EOF
+          rm -f backend/.env
+
+      - name: Remove sensitive files
+        run: |
+          rm -f backend/data/*.db backend/test.db
+          rm -f backend/*.log backend/uvicorn.log
+          find backend/uploads -type f ! -name '.gitkeep' -delete
+          touch backend/uploads/.gitkeep
+
+      - name: Scan and sanitize hardcoded keys in source
+        run: |
+          find . -type f \( -name "*.py" -o -name "*.js" -o -name "*.jsx" -o -name "*.ts" \) \
+            ! -path "./node_modules/*" \
+            ! -path "./.git/*" | while read file; do
+              sed -i 's/sk-ant-api[0-9a-zA-Z_\-]*/YOUR-ANTHROPIC-KEY-HERE/g' "$file"
+              sed -i 's/ghp_[0-9a-zA-Z]*/YOUR-GITHUB-TOKEN-HERE/g' "$file"
+            done
+
+      - name: Write review README
+        run: |
+          cat > README.md << 'READMEEOF'
+          # MasterBuilder — Construction Management Platform
+          ## Public Review Copy — Auto-synced from private repo
+
+          > All API keys and credentials have been removed. See `.env.example` for setup.
+
+          **Stack:** FastAPI + React + Tailwind + Playwright + Anthropic Claude AI
+
+          **Modules:** Projects · Tasks · RFIs · Change Orders · Time · Safety · EstiCore · Plans · Employees · Accounting · AI Chat
+
+          ### Run Locally
+          ```bash
+          cp backend/.env.example backend/.env  # add your ANTHROPIC_API_KEY
+          cd backend && pip install -r requirements.txt
+          uvicorn app.main:app --reload --port 8000
+          # New terminal:
+          cd frontend && npm install && npm run dev
+          ```
+          Open http://localhost:5173
+
+          ---
+          *Review copy — sanitized automatically on each commit to private repo*
+          READMEEOF
+
+      - name: Configure git identity
+        run: |
+          git config user.name "MasterBuilder CI"
+          git config user.email "ci@installsure.com"
+
+      - name: Commit sanitized changes
+        run: |
+          git add -A
+          git diff --cached --quiet || git commit -m "review-sync: $(date -u '+%Y-%m-%d %H:%M') UTC"
+
+      - name: Push to public review repo
+        uses: ad-m/github-push-action@v0.8.0
+        with:
+          github_token: ${{ secrets.REVIEW_REPO_TOKEN }}
+          repository: Installsure/masterbuilder-review
+          branch: main
+          force: true

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chamberlain AI - MasterBuilder</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e8e8e8;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      background: #1a1d26;
+      border-bottom: 1px solid #2a2d3a;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 14px; color: white;
+    }
+    .header h1 { font-size: 16px; font-weight: 600; }
+    .header p { font-size: 12px; color: #666; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .project-select {
+      background: #2a2d3a;
+      border: 1px solid #3a3d4a;
+      color: #e8e8e8;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+    }
+    .status-text { font-size: 12px; color: #22c55e; }
+
+    /* Messages area */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: #3a3d4a; border-radius: 3px; }
+
+    .message { display: flex; gap: 12px; max-width: 85%; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.assistant { align-self: flex-start; }
+
+    .msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: bold;
+    }
+    .msg-avatar.user-av { background: #3b82f6; color: white; }
+    .msg-avatar.ai-av {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: white;
+    }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 100%;
+    }
+    .message.user .msg-bubble {
+      background: #1d4ed8;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .message.assistant .msg-bubble {
+      background: #1a1d26;
+      border: 1px solid #2a2d3a;
+      color: #e8e8e8;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-bubble p { margin-bottom: 8px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul, .msg-bubble ol { padding-left: 20px; margin: 8px 0; }
+    .msg-bubble li { margin: 4px 0; }
+    .msg-bubble strong { color: #f97316; }
+    .msg-bubble code {
+      background: #0f1117;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    .sources {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .source-tag {
+      background: #1e2435;
+      border: 1px solid #f97316;
+      color: #f97316;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #4a4d5a;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    /* Typing indicator */
+    .typing {
+      display: flex; gap: 4px; align-items: center;
+      padding: 14px 16px;
+    }
+    .typing-dot {
+      width: 8px; height: 8px;
+      background: #f97316;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-8px); }
+    }
+
+    /* Welcome message */
+    .welcome {
+      text-align: center;
+      padding: 40px 20px;
+      color: #4a4d5a;
+    }
+    .welcome .big-avatar {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: bold; color: white;
+      margin: 0 auto 16px;
+    }
+    .welcome h2 { font-size: 20px; color: #e8e8e8; margin-bottom: 8px; }
+    .welcome p { font-size: 14px; max-width: 400px; margin: 0 auto 24px; }
+    .suggestion-chips {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    }
+    .chip {
+      background: #1a1d26;
+      border: 1px solid #2a2d3a;
+      color: #c8c8c8;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip:hover { border-color: #f97316; color: #f97316; }
+
+    /* Input area */
+    .input-area {
+      background: #1a1d26;
+      border-top: 1px solid #2a2d3a;
+      padding: 16px 20px;
+    }
+    .input-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: #0f1117;
+      border: 1px solid #2a2d3a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      transition: border-color 0.2s;
+    }
+    .input-container:focus-within { border-color: #f97316; }
+    .input-text {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #e8e8e8;
+      font-size: 14px;
+      resize: none;
+      outline: none;
+      max-height: 120px;
+      line-height: 1.5;
+    }
+    .input-text::placeholder { color: #4a4d5a; }
+    .send-btn {
+      width: 36px; height: 36px;
+      background: #f97316;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .send-btn:hover { background: #ea580c; }
+    .send-btn:disabled { background: #3a3d4a; cursor: not-allowed; }
+    .send-btn svg { width: 18px; height: 18px; }
+
+    .input-footer {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #3a3d4a;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <div class="avatar">C</div>
+      <div>
+        <h1>Chamberlain AI</h1>
+        <p>MasterBuilder Construction Assistant</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <select class="project-select" id="projectSelect">
+        <option value="">All Projects</option>
+      </select>
+      <div class="status-dot"></div>
+      <span class="status-text">Online</span>
+    </div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <div class="big-avatar">C</div>
+      <h2>Chamberlain AI</h2>
+      <p>Your construction management assistant. Ask about projects, RFIs, schedules, costs, specs — I have access to your live project data and documents.</p>
+      <div class="suggestion-chips">
+        <div class="chip" onclick="sendChip(this)">What are the open RFIs?</div>
+        <div class="chip" onclick="sendChip(this)">Summarize today's tasks</div>
+        <div class="chip" onclick="sendChip(this)">Any safety incidents this week?</div>
+        <div class="chip" onclick="sendChip(this)">What is the project value?</div>
+        <div class="chip" onclick="sendChip(this)">Show pending change orders</div>
+        <div class="chip" onclick="sendChip(this)">What work is scheduled for next week?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-container">
+      <textarea
+        class="input-text"
+        id="inputText"
+        placeholder="Ask about your projects, RFIs, schedules, costs..."
+        rows="1"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <div class="input-footer">Chamberlain has access to live project data and uploaded documents</div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.hostname === 'localhost'
+      ? 'http://localhost:8000'
+      : '/api';
+
+    const sessionId = 'standalone-' + Date.now();
+    let projectId = '';
+    let isTyping = false;
+
+    // Load projects into select
+    async function loadProjects() {
+      try {
+        const r = await fetch(`${API_BASE}/api/projects`);
+        const projects = await r.json();
+        const sel = document.getElementById('projectSelect');
+        projects.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.name;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', e => {
+          projectId = e.target.value;
+        });
+      } catch (e) {
+        console.error('Could not load projects', e);
+      }
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatText(text) {
+      // Simple markdown-like formatting
+      return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n- /g, '\n• ')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendMessage(role, text, sources) {
+      const welcome = document.getElementById('welcome');
+      if (welcome) welcome.remove();
+
+      const msgs = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+
+      const initials = role === 'user' ? 'TL' : 'C';
+      const avClass = role === 'user' ? 'user-av' : 'ai-av';
+
+      let sourcesHtml = '';
+      if (sources && sources.length > 0) {
+        sourcesHtml = `<div class="sources">
+          ${sources.map(s => `<span class="source-tag">${s.filename} p.${s.page}</span>`).join('')}
+        </div>`;
+      }
+
+      div.innerHTML = `
+        <div class="msg-avatar ${avClass}">${initials}</div>
+        <div>
+          <div class="msg-bubble"><p>${formatText(text)}</p>${sourcesHtml}</div>
+          <div class="msg-time">${formatTime(new Date())}</div>
+        </div>
+      `;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function showTyping() {
+      const msgs = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'message assistant';
+      div.id = 'typing-indicator';
+      div.innerHTML = `
+        <div class="msg-avatar ai-av">C</div>
+        <div>
+          <div class="msg-bubble">
+            <div class="typing">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function hideTyping() {
+      const t = document.getElementById('typing-indicator');
+      if (t) t.remove();
+    }
+
+    async function sendMessage(overrideText) {
+      const input = document.getElementById('inputText');
+      const text = overrideText || input.value.trim();
+      if (!text || isTyping) return;
+
+      isTyping = true;
+      document.getElementById('sendBtn').disabled = true;
+      input.value = '';
+      input.style.height = 'auto';
+
+      appendMessage('user', text);
+      showTyping();
+
+      try {
+        // Try enhanced RAG chat first, fall back to basic
+        const endpoint = `${API_BASE}/api/chat/v2`;
+        const r = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            session_id: sessionId,
+            project_id: projectId || null
+          })
+        });
+
+        hideTyping();
+
+        if (r.ok) {
+          const data = await r.json();
+          appendMessage('assistant', data.reply, data.sources);
+        } else {
+          appendMessage('assistant', 'I had trouble connecting to the backend. Make sure MasterBuilder is running (port 8000).');
+        }
+      } catch (e) {
+        hideTyping();
+        appendMessage('assistant', 'Connection error. Make sure the MasterBuilder app is running.');
+      }
+
+      isTyping = false;
+      document.getElementById('sendBtn').disabled = false;
+      input.focus();
+    }
+
+    function sendChip(el) {
+      sendMessage(el.textContent);
+    }
+
+    // Auto-resize textarea
+    document.getElementById('inputText').addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    // Enter to send, Shift+Enter for newline
+    document.getElementById('inputText').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Init
+    loadProjects();
+  </script>
+</body>
+</html>

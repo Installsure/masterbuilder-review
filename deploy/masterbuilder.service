@@ -1,0 +1,15 @@
+[Unit]
+Description=MasterBuilder FastAPI App
+After=network.target postgresql.service
+
+[Service]
+User=masterbuilder
+WorkingDirectory=/app/backend
+Environment="PATH=/app/venv/bin"
+EnvironmentFile=/app/backend/.env
+ExecStart=/app/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

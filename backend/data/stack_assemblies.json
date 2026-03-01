@@ -1,0 +1,52 @@
+[
+  {
+    "assyId": 174202,
+    "name": "Walls - 2x4 Frame - Linear",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 108418,
+    "name": "Walls - 2x4 Frame, Drywall - Linear",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 105523,
+    "name": "Walls - 2x4 Frame, Drywall, Insulation - Linear",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 174203,
+    "name": "Walls - 2x6 Frame - Linear",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 108419,
+    "name": "Walls - 2x6 Frame, Drywall - Linear",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 105524,
+    "name": "Walls - 2x6 Frame, Drywall, Insulation - Linear",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 174204,
+    "name": "Walls Openings - 2x4 Frame - Count",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 146859,
+    "name": "Walls Openings - 2x4 Frame, Drywall, Insulation - Count",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 174205,
+    "name": "Walls Openings - 2x6 Frame - Count",
+    "libraryId": 309043
+  },
+  {
+    "assyId": 146860,
+    "name": "Walls Openings - 2x6 Frame, Drywall, Insulation - Count",
+    "libraryId": 309043
+  }
+]
